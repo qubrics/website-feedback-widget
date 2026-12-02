@@ -1,9 +1,13 @@
+/// <reference types="vite/client" />
+
 import { buildFeedbackPayload } from "./payload";
 import { normalisePosition } from "./position";
+import qubricsEmblem from "./qubrics-emblem.svg?raw";
 import { styles } from "./styles";
 import type { FeedbackType, SendmuxFeedbackConfig } from "./types";
 
 export const tagName = "sendmux-feedback";
+export const qubricsTagName = "qubrics-feedback";
 
 const defaultConfig: Required<
   Pick<SendmuxFeedbackConfig, "buttonLabel" | "title" | "brandColor" | "position" | "poweredBy">
@@ -229,7 +233,8 @@ export class SendmuxFeedbackElement extends BaseHTMLElement {
   }
 
   private readConfig(): SendmuxFeedbackConfig {
-    const windowConfig = window.sendmuxFeedback?.config ?? {};
+    const globalApi = this.localName === tagName ? window.sendmuxFeedback : window.qubricsFeedback;
+    const windowConfig = globalApi?.config ?? {};
     const { position: attrPosition, ...attrConfig } = this.readAttributeConfig();
 
     return {
@@ -423,7 +428,7 @@ export class SendmuxFeedbackElement extends BaseHTMLElement {
 
           ${
             config.poweredBy
-              ? `<a class="powered-by" href="https://sendmux.ai" target="_blank" rel="noopener">Powered by Sendmux</a>`
+              ? `<a class="powered-by" href="https://qubrics.com" target="_blank" rel="noopener"><span aria-hidden="true">${qubricsEmblem}</span>Powered by Qubrics</a>`
               : ""
           }
         </form>
@@ -665,13 +670,9 @@ export class SendmuxFeedbackElement extends BaseHTMLElement {
   }
 
   private dispatchWidgetEvent(name: string, detail?: unknown) {
-    this.dispatchEvent(
-      new CustomEvent(`sendmux-feedback:${name}`, {
-        bubbles: true,
-        composed: true,
-        detail
-      })
-    );
+    for (const prefix of [qubricsTagName, tagName]) {
+      this.dispatchEvent(new CustomEvent(`${prefix}:${name}`, { bubbles: true, composed: true, detail }));
+    }
   }
 }
 

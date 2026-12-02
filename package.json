@@ -1,7 +1,7 @@
 {
-  "name": "@sendmux/feedback-widget",
-  "version": "0.1.4",
-  "description": "Open-source website feedback widget for webhook and email-to-agent workflows powered by Sendmux.",
+  "name": "@qubrics/feedback-widget",
+  "version": "0.2.0",
+  "description": "Open-source widget for sending website feedback to your webhook or a Qubrics agent mailbox. Qubrics builds Marketing APIs for AI.",
   "license": "MIT",
   "type": "module",
   "packageManager": "bun@1.4.2",
@@ -20,18 +20,18 @@
     "CHANGELOG.md"
   ],
   "sideEffects": true,
-  "main": "./dist/sendmux-feedback.js",
-  "module": "./dist/sendmux-feedback.js",
+  "main": "./dist/qubrics-feedback.js",
+  "module": "./dist/qubrics-feedback.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/sendmux-feedback.js",
-      "default": "./dist/sendmux-feedback.js"
+      "import": "./dist/qubrics-feedback.js",
+      "default": "./dist/qubrics-feedback.js"
     }
   },
-  "unpkg": "./dist/sendmux-feedback.iife.js",
-  "jsdelivr": "./dist/sendmux-feedback.iife.js",
+  "unpkg": "./dist/qubrics-feedback.iife.js",
+  "jsdelivr": "./dist/qubrics-feedback.iife.js",
   "scripts": {
     "clean": "node -e \"fs.rmSync('dist',{recursive:true,force:true})\"",
     "dev": "vite --host 127.0.0.1",
@@ -52,7 +52,7 @@
     "webhook",
     "email-workflow",
     "ai-agent",
-    "sendmux"
+    "qubrics"
   ],
   "devDependencies": {
     "@playwright/test": "^1.63.0",

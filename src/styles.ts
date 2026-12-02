@@ -576,9 +576,12 @@ p {
 }
 
 .powered-by {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
   align-self: center;
   margin-top: 14px;
-  color: oklch(0.75 0.008 264);
+  color: var(--smx-feedback-muted);
   font-size: 0.75rem;
   font-weight: 400;
   letter-spacing: 0.01em;
@@ -587,9 +590,14 @@ p {
   text-decoration: none;
 }
 
+.powered-by svg {
+  display: block;
+  width: 1rem;
+  height: 1rem;
+}
+
 .powered-by:hover {
-  color: var(--smx-feedback-muted);
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -629,10 +637,6 @@ p {
 
   .compose__textarea::placeholder {
     color: var(--smx-feedback-muted);
-  }
-
-  .powered-by {
-    color: oklch(0.62 0.014 264);
   }
 }
 

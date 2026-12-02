@@ -1,10 +1,17 @@
-import { SendmuxFeedbackElement, tagName } from "./sendmux-feedback";
+import { qubricsTagName, SendmuxFeedbackElement, tagName } from "./sendmux-feedback";
 import type { SendmuxFeedbackConfig, SendmuxFeedbackGlobal } from "./types";
 
-export { SendmuxFeedbackElement, tagName };
+// The registry requires a different constructor for each tag.
+export class QubricsFeedbackElement extends SendmuxFeedbackElement {}
+
+export { qubricsTagName, SendmuxFeedbackElement, tagName };
 export type {
   FeedbackType,
   JsonObject,
+  SendmuxFeedbackConfig as QubricsFeedbackConfig,
+  SendmuxFeedbackGlobal as QubricsFeedbackGlobal,
+  SendmuxFeedbackPayload as QubricsFeedbackPayload,
+  SendmuxFeedbackPosition as QubricsFeedbackPosition,
   SendmuxFeedbackConfig,
   SendmuxFeedbackGlobal,
   SendmuxFeedbackPayload,
@@ -13,91 +20,110 @@ export type {
 
 declare global {
   interface Window {
-    sendmuxFeedback?: Partial<SendmuxFeedbackGlobal> & {
-      config?: SendmuxFeedbackConfig;
-    };
+    qubricsFeedback?: Partial<SendmuxFeedbackGlobal>;
+    sendmuxFeedback?: Partial<SendmuxFeedbackGlobal>;
   }
 
   interface HTMLElementTagNameMap {
+    "qubrics-feedback": QubricsFeedbackElement;
     "sendmux-feedback": SendmuxFeedbackElement;
   }
 }
 
-const existingGlobal = typeof window !== "undefined" ? window.sendmuxFeedback : undefined;
-const globalConfig: SendmuxFeedbackConfig = { ...(existingGlobal?.config ?? {}) };
+const existingQubrics = typeof window !== "undefined" ? window.qubricsFeedback : undefined;
+const existingSendmux = typeof window !== "undefined" ? window.sendmuxFeedback : undefined;
+const apiInstalled =
+  existingQubrics?.open && existingSendmux?.open && existingQubrics.config === existingSendmux.config;
+const globalConfig: SendmuxFeedbackConfig =
+  (apiInstalled && existingQubrics.config) || { ...existingSendmux?.config, ...existingQubrics?.config };
+const qubricsTrigger = "data-qubrics-feedback-button";
+const sendmuxTrigger = "data-sendmux-feedback-button";
 
 function getWidgets() {
   if (typeof document === "undefined") return [];
-  if (typeof window === "undefined" || !("customElements" in window) || !customElements.get(tagName)) return [];
-  return Array.from(document.querySelectorAll<SendmuxFeedbackElement>(tagName));
+  if (typeof window === "undefined" || !("customElements" in window)) return [];
+  return Array.from(document.querySelectorAll<SendmuxFeedbackElement>(`${qubricsTagName}, ${tagName}`));
 }
 
-function getDefaultWidget(config?: SendmuxFeedbackConfig) {
+function openFeedback(preferredTag: typeof qubricsTagName | typeof tagName, config?: SendmuxFeedbackConfig) {
   if (typeof document === "undefined") return null;
   if (typeof window === "undefined" || !("customElements" in window)) return null;
 
-  defineSendmuxFeedback();
-  if (!customElements.get(tagName)) return null;
+  defineQubricsFeedback();
 
-  let widget = document.querySelector<SendmuxFeedbackElement>(tagName);
+  let widget = document.querySelector(preferredTag) ?? getWidgets()[0];
 
   if (!widget) {
-    widget = document.createElement(tagName);
+    widget = document.createElement(preferredTag);
     document.body.appendChild(widget);
   }
 
   if (config) widget.configure(config);
+  widget.open();
   return widget;
 }
 
-export function defineSendmuxFeedback() {
+export function defineQubricsFeedback() {
   if (typeof window === "undefined") return;
   if (!("customElements" in window)) return;
+  if (!customElements.get(qubricsTagName)) {
+    customElements.define(qubricsTagName, QubricsFeedbackElement);
+  }
   if (!customElements.get(tagName)) {
     customElements.define(tagName, SendmuxFeedbackElement);
   }
 }
 
-export function configureSendmuxFeedback(config: SendmuxFeedbackConfig) {
+export function configureQubricsFeedback(config: SendmuxFeedbackConfig) {
   Object.assign(globalConfig, config);
   getWidgets().forEach((widget) => widget.configure(config));
 }
 
-export function openSendmuxFeedback(config?: SendmuxFeedbackConfig) {
-  const widget = getDefaultWidget(config);
-  if (!widget) return null;
-  widget.open();
-  return widget;
+export function openQubricsFeedback(config?: SendmuxFeedbackConfig) {
+  return openFeedback(qubricsTagName, config);
 }
 
-export function closeSendmuxFeedback() {
+export function openSendmuxFeedback(config?: SendmuxFeedbackConfig) {
+  return openFeedback(tagName, config);
+}
+
+export function closeQubricsFeedback() {
   getWidgets().forEach((widget) => widget.close());
 }
+
+export {
+  defineQubricsFeedback as defineSendmuxFeedback,
+  configureQubricsFeedback as configureSendmuxFeedback,
+  closeQubricsFeedback as closeSendmuxFeedback
+};
 
 function installGlobalApi() {
   if (typeof window === "undefined") return;
   if (typeof document === "undefined") return;
 
-  defineSendmuxFeedback();
+  if (apiInstalled) return;
 
   const api: SendmuxFeedbackGlobal = {
     config: globalConfig,
-    configure: configureSendmuxFeedback,
-    open: openSendmuxFeedback,
-    close: closeSendmuxFeedback
+    configure: configureQubricsFeedback,
+    open: openQubricsFeedback,
+    close: closeQubricsFeedback
   };
 
-  window.sendmuxFeedback = { ...(existingGlobal ?? {}), ...api };
+  window.qubricsFeedback = { ...existingQubrics, ...api };
+  window.sendmuxFeedback = { ...existingSendmux, ...api, open: openSendmuxFeedback };
+  defineQubricsFeedback();
 
   document.addEventListener("click", (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
 
-    const trigger = target.closest("[data-sendmux-feedback-button]");
+    const trigger = target.closest(`[${qubricsTrigger}], [${sendmuxTrigger}]`);
     if (!trigger) return;
 
     event.preventDefault();
-    openSendmuxFeedback();
+    const open = trigger.hasAttribute(qubricsTrigger) ? openQubricsFeedback : openSendmuxFeedback;
+    open();
   });
 }
 

@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "@sendmux/feedback-widget",
+      "name": "@qubrics/feedback-widget",
       "devDependencies": {
         "@playwright/test": "^1.63.0",
         "@types/node": "^25.9.9",

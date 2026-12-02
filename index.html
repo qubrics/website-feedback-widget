@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
-    <title>Sendmux Feedback Widget Demo</title>
+    <title>Qubrics feedback widget demo</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap" rel="stylesheet" />
@@ -39,13 +39,11 @@
         box-shadow: 0 24px 80px rgb(16 24 40 / 12%);
       }
 
-      .eyebrow {
-        margin: 0 0 0.75rem;
-        color: oklch(0.556 0.19 264);
-        font-size: 0.8125rem;
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
+      .demo-logo img {
+        display: block;
+        width: 8rem;
+        height: auto;
+        margin-bottom: 1rem;
       }
 
       h1 {
@@ -160,15 +158,18 @@
   </head>
   <body>
     <main data-capture-frame>
-      <p class="eyebrow">Sendmux Feedback Widget</p>
-      <h1>Capture feedback where product work happens.</h1>
+      <picture class="demo-logo">
+        <source media="(prefers-color-scheme: dark)" srcset="/.github/assets/logo-dark.svg" />
+        <img src="/.github/assets/logo-light.svg" alt="Qubrics" />
+      </picture>
+      <h1>Collect feedback in your app</h1>
       <p>
-        Collect issues, ideas, and praise from logged-in users, then send them to a webhook,
-        any inbox, or a Sendmux mailbox for downstream agent triage.
+        Open the form and choose Issue to see what a broken-export report asks for.
+        In your app, send submissions to a webhook or email them through your server relay to a Qubrics agent mailbox.
       </p>
+      <p>Agent mailboxes are part of Qubrics, Marketing APIs for AI. Email is live.</p>
       <div class="toolbar">
-        <button class="primary-trigger" data-sendmux-feedback-button>Open feedback</button>
-        <button type="button">View workflow</button>
+        <button class="primary-trigger" data-qubrics-feedback-button>Open feedback</button>
       </div>
       <div class="signal-grid" aria-label="Feedback workflow examples">
         <div class="signal">
@@ -186,27 +187,27 @@
       </div>
     </main>
 
-    <sendmux-feedback
+    <qubrics-feedback
       endpoint="/demo-feedback"
       position="center"
       brand-colour="oklch(0.556 0.19 264)"
       font-family="'Lato', system-ui, sans-serif"
       min-message-length="100"
-    ></sendmux-feedback>
+    ></qubrics-feedback>
 
     <script type="module" src="/src/index.ts"></script>
     <script type="module">
       const params = new URLSearchParams(window.location.search);
       const captureMode = params.get("capture");
       if (captureMode === "open" || captureMode === "message") {
-        await customElements.whenDefined("sendmux-feedback");
-        window.sendmuxFeedback?.open();
+        await customElements.whenDefined("qubrics-feedback");
+        window.qubricsFeedback?.open();
 
         if (captureMode === "message") {
           await new Promise((resolve) => requestAnimationFrame(resolve));
           const type = params.get("type") || "idea";
           document
-            .querySelector("sendmux-feedback")
+            .querySelector("qubrics-feedback")
             ?.shadowRoot?.querySelector(`[data-feedback-type="${type}"]`)
             ?.click();
         }

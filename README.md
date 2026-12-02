@@ -1,36 +1,30 @@
 <p align="center">
   <img
     src="https://raw.githubusercontent.com/qubrics/website-feedback-widget/main/.github/assets/widget-demo-clean.gif"
-    alt="Animated Sendmux Feedback Widget flow showing category selection, compose, and success states"
+    alt="Qubrics Feedback Widget demo showing category selection, the message form and confirmation"
     width="760"
   />
 </p>
 
-# Sendmux Feedback Widget
+# Qubrics Feedback Widget
 
-Open-source website and in-app feedback widget for collecting customer feedback, sending it to a webhook or secure Sendmux relay, and turning feedback email into agent-ready workflow input.
+Add a feedback form to your website or app. Send the submission to your own webhook or deliver it by email to an inbox your agent can read.
 
-Sendmux is email infrastructure for AI agents: outbound sending, inbound agent mailboxes, APIs, webhooks, real-time mailbox events, tenant isolation, and usage-based billing from one control plane. This widget gives your product a small, accessible collection layer that can feed that email infrastructure.
+Qubrics is building Marketing APIs for AI so agents can use partner APIs (Gateway), Qubrics-run services (Hosted) and their team's own accounts (Connectors) with one key and one wallet. Email is live and includes Qubrics agent mailboxes.
 
-## ✨ Why Email-First Feedback
+## Route feedback to an agent
 
-Feedback is most useful when it enters a workflow, not a spreadsheet. Send each submission to a normal inbox, a Sendmux agent mailbox, or your own webhook, then let your downstream process triage it.
+Send each submission to a Qubrics agent mailbox, another inbox or your own webhook. Once it arrives, your agent can triage it.
 
-Once feedback arrives as email, your agent workflow can:
+For example, an agent that reads your feedback email can group reports about a broken export and update the issue your team is already tracking.
 
-- **Classify** issues, ideas, praise, and account-specific requests;
-- **Group duplicates** by URL, user, workspace, plan, or message content;
-- **Summarise threads** and route them to support, product, or engineering;
-- **Create or update GitHub issues** when the feedback matches your product plan;
-- **Keep a readable audit trail** in an inbox your team can inspect.
+Connect your own agent workflow to handle triage and issue creation. The widget collects feedback and sends it to the endpoint you configure.
 
-This repository does not ship the agent that reads email or creates GitHub issues. It ships the widget, payload contract, secure relay pattern, and playbook for building that workflow.
+## Features
 
-## ⚡ Features
-
-- Drop-in custom element: `<sendmux-feedback>`.
+- Drop-in custom element: `<qubrics-feedback>`.
 - Works with package installs or a CDN bundle after release.
-- Sends JSON to your own endpoint, any webhook, or a server-side Sendmux relay.
+- Sends JSON to your endpoint, a compatible webhook or a server relay that sends through Qubrics.
 - Supports logged-in user context and metadata without exposing secrets.
 - Configurable position, brand colour, font family, label, heading, minimum message length, and powered-by link.
 - System font by default, with optional Google Font support if your site already uses one.
@@ -38,50 +32,52 @@ This repository does not ship the agent that reads email or creates GitHub issue
 - Shadow DOM styles to avoid clashing with host apps.
 - SSR-safe import for modern app frameworks.
 
-## 🚀 Install
+## Install
 
 ```bash
-pnpm add @sendmux/feedback-widget
+pnpm add @qubrics/feedback-widget
 ```
 
 ```js
-import "@sendmux/feedback-widget";
+import "@qubrics/feedback-widget";
 ```
 
 ```html
-<sendmux-feedback endpoint="/api/feedback" position="bottom-right"></sendmux-feedback>
+<qubrics-feedback endpoint="/api/feedback" position="bottom-right"></qubrics-feedback>
 ```
 
 For a CDN build after release:
 
 ```html
-<script src="https://unpkg.com/@sendmux/feedback-widget/dist/sendmux-feedback.iife.js" defer></script>
-<sendmux-feedback endpoint="/api/feedback" position="bottom-right"></sendmux-feedback>
+<script src="https://unpkg.com/@qubrics/feedback-widget/dist/qubrics-feedback.iife.js" defer></script>
+<qubrics-feedback endpoint="/api/feedback" position="bottom-right"></qubrics-feedback>
 ```
 
-## 🧩 Quick Start
+Load one widget bundle per page. The Qubrics bundle supports both embed names.
+
+## Quick start
 
 Add the widget:
 
 ```html
-<sendmux-feedback
+<qubrics-feedback
   endpoint="/api/feedback"
   position="middle-right"
   brand-colour="oklch(0.556 0.19 264)"
-></sendmux-feedback>
+></qubrics-feedback>
 ```
 
 Open it from your own button:
 
 ```html
-<button data-sendmux-feedback-button>Send feedback</button>
+<button data-qubrics-feedback-button>Send feedback</button>
 ```
 
 Pass signed-in user context without exposing secrets:
 
 ```html
 <script>
-  window.sendmuxFeedback = {
+  window.qubricsFeedback = {
     config: {
       endpoint: "/api/feedback",
       position: "middle-right",
@@ -91,20 +87,19 @@ Pass signed-in user context without exposing secrets:
         name: "Customer Name"
       },
       metadata: {
-        account_id: "acct_123",
-        plan: "pro"
+        account_id: "acct_123"
       }
     }
   };
 </script>
-<script src="https://unpkg.com/@sendmux/feedback-widget/dist/sendmux-feedback.iife.js" defer></script>
+<script src="https://unpkg.com/@qubrics/feedback-widget/dist/qubrics-feedback.iife.js" defer></script>
 ```
 
-## 🔐 Sendmux Delivery
+## Deliver feedback with Qubrics
 
-Do not put a Sendmux API key in browser code. Keep the key on your server, receive the widget payload, validate it, and send the email from a server-only relay.
+Keep your Qubrics API key on the server. Configure the widget to send feedback to a server route that validates the submission and sends the email.
 
-You can receive feedback in any inbox. A Sendmux mailbox is useful when you want a dedicated agent inbox with mailbox APIs, scoped credentials, webhooks, and real-time mailbox events, but it is not required.
+Send to a Qubrics agent mailbox for scoped credentials, mailbox APIs, webhooks and real-time mailbox events. You can also send to an inbox your team already uses.
 
 Example relay:
 
@@ -116,10 +111,10 @@ export async function POST(request) {
     return Response.json({ ok: false }, { status: 400 });
   }
 
-  const response = await fetch("https://smtp.sendmux.ai/api/v1/emails/send", {
+  const response = await fetch("https://smtp.qubrics.com/api/v1/emails/send", {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${process.env.SENDMUX_API_KEY}`,
+      Authorization: `Bearer ${process.env.QUBRICS_API_KEY ?? process.env.SENDMUX_API_KEY}`,
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
@@ -172,19 +167,21 @@ function escapeHtml(value) {
 Environment variables:
 
 ```bash
-SENDMUX_API_KEY=smx_...
+QUBRICS_API_KEY=your_qubrics_api_key
 FEEDBACK_FROM_EMAIL=feedback@yourdomain.example
 FEEDBACK_TO_EMAIL=feedback-agent@yourdomain.example
 ```
 
-Create the API key in your Sendmux team and keep it server-only. Create a Sendmux mailbox if you want feedback to land in an agent inbox, or point `FEEDBACK_TO_EMAIL` at any address your team already uses.
+Create the API key in your Qubrics team. Set `FEEDBACK_TO_EMAIL` to your agent mailbox or the email address your team uses for feedback.
 
-## 🪝 Webhook Mode
+The relay also accepts `SENDMUX_API_KEY` for existing deployments.
 
-Set `endpoint` to any webhook URL that accepts JSON:
+## Send feedback to a webhook
+
+Set `endpoint` to a webhook that accepts JSON. For a different origin, configure the webhook to allow requests from your site.
 
 ```html
-<sendmux-feedback endpoint="https://example.com/webhooks/feedback"></sendmux-feedback>
+<qubrics-feedback endpoint="https://example.com/webhooks/feedback"></qubrics-feedback>
 ```
 
 Payload:
@@ -203,7 +200,7 @@ Payload:
 
 `feedback_type` is one of `issue`, `idea`, `praise`, or `feedback`.
 
-## ⚙️ Options
+## Options
 
 | Option | Attribute | Default |
 | --- | --- | --- |
@@ -224,40 +221,46 @@ To use a Google Font, load it in your page and set `font-family`:
 
 ```html
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700&display=swap">
-<sendmux-feedback font-family="'Nunito', system-ui, sans-serif"></sendmux-feedback>
+<qubrics-feedback font-family="'Nunito', system-ui, sans-serif"></qubrics-feedback>
 ```
 
 Disable the powered-by link:
 
 ```html
-<sendmux-feedback powered-by="false"></sendmux-feedback>
+<qubrics-feedback powered-by="false"></qubrics-feedback>
 ```
 
-## 🤖 AI Agent Playbook
+## Events
+
+Listen on the element or an ancestor for `qubrics-feedback:open`, `qubrics-feedback:close`, `qubrics-feedback:category`, `qubrics-feedback:submit`, `qubrics-feedback:success` and `qubrics-feedback:error`.
+
+Existing embeds can keep using `<sendmux-feedback>`, `window.sendmuxFeedback`, `data-sendmux-feedback-button` and `sendmux-feedback:*`. Both event names fire for each action, so subscribe to one prefix per listener. The package also includes the legacy `dist/sendmux-feedback.js` and `dist/sendmux-feedback.iife.js` paths alongside `dist/qubrics-feedback.js` and `dist/qubrics-feedback.iife.js`. Pinned `@sendmux/feedback-widget` installs and CDN URLs continue to resolve.
+
+## AI agent playbook
 
 Use this prompt for an AI agent adding the widget to an app:
 
 ```text
-Add Sendmux Feedback Widget using a secure server relay.
+Add Qubrics Feedback Widget using a secure server relay.
 
 Rules:
-- Install `@sendmux/feedback-widget` and import it once in the browser entrypoint.
-- Add `<sendmux-feedback endpoint="/api/feedback" position="middle-right"></sendmux-feedback>`.
-- Pass only non-secret user context through `window.sendmuxFeedback.config.user`.
-- Add useful metadata such as account, workspace, plan, route, or feature flag state.
+- Install `@qubrics/feedback-widget` and import it once in the browser entrypoint.
+- Add `<qubrics-feedback endpoint="/api/feedback" position="middle-right"></qubrics-feedback>`.
+- Pass only non-secret user context through `window.qubricsFeedback.config.user`.
+- Add useful metadata such as account, workspace, route, or feature flag state.
 - Create `POST /api/feedback` server-side.
 - Validate the payload, cap message length, and rate-limit the endpoint.
-- Store `SENDMUX_API_KEY`, `FEEDBACK_FROM_EMAIL`, and `FEEDBACK_TO_EMAIL` as server-only environment variables.
-- The browser must never receive or render the Sendmux API key.
-- The relay sends feedback through `POST https://smtp.sendmux.ai/api/v1/emails/send`.
-- Route feedback to a Sendmux mailbox if an email-reading agent will triage it later.
+- Store `QUBRICS_API_KEY`, `FEEDBACK_FROM_EMAIL`, and `FEEDBACK_TO_EMAIL` as server-only environment variables.
+- The browser must never receive or render the Qubrics API key.
+- The relay sends feedback through `POST https://smtp.qubrics.com/api/v1/emails/send`.
+- Route feedback to a Qubrics mailbox if an email-reading agent will triage it later.
 - Return generic success or failure JSON to the widget.
 - Do not claim email triage or GitHub issue creation exists unless that backend workflow has been built.
 ```
 
-## 🛡️ Security Checklist
+## Security checklist
 
-- Keep Sendmux API keys on the server.
+- Keep Qubrics API keys on the server.
 - Validate `feedback_type`, `message`, URL fields, and maximum message length before sending.
 - Rate-limit by signed-in user, team, or IP address.
 - Keep CORS same-origin unless you intentionally support another origin.
@@ -265,7 +268,7 @@ Rules:
 - Return generic errors to the browser and log details server-side.
 - If your site has a strict Content Security Policy, self-host the bundle and allow only your feedback endpoint in `connect-src`.
 
-## ♿ Accessibility And Compatibility
+## Accessibility and compatibility
 
 - Uses a native dialog with a non-modal fallback for older browser environments.
 - Supports keyboard open, submit, Escape close, and visible focus states.
@@ -275,30 +278,28 @@ Rules:
 - Uses CSS fallbacks before newer colour and viewport features.
 - Uses Shadow DOM to keep widget styles isolated from host pages.
 
-## 🛠️ Development
+## Development
 
 ```bash
 bun install
 bun run dev
 bun run typecheck
 bun run test
-bun run test:e2e
 bun run build
+bun run test:e2e
 ```
 
-## 📦 Release
+## Release
 
 Releases are tag-driven through GitHub Actions.
 
 1. Update `package.json` version and `CHANGELOG.md`.
 2. Run `bun run typecheck`, `bun run test`, `bun run build`, `bun run test:e2e`, and `npm pack --dry-run`.
 3. Commit manually with `chore: release vX.Y.Z`.
-4. Create and push a matching tag, such as `v0.1.0`.
+4. Create and push a matching tag after the maintainer approves publication.
 5. CI verifies the tag, builds the package, publishes to npm, and creates the GitHub Release.
 
-For the first npm publish, add a temporary GitHub Actions secret named `NPM_TOKEN`. After `@sendmux/feedback-widget` exists on npm, configure npm Trusted Publishing with workflow filename `publish.yml` and remove the token.
-
-If this saves you time, star the repo and share how you are routing feedback into your own agent workflows.
+The release workflow uses npm Trusted Publishing with `qubrics/website-feedback-widget` and `publish.yml`. For the first release under a new package name, an npm package owner must [stage and approve the first version](https://docs.npmjs.com/staged-publishing/) before setting up Trusted Publishing and pushing the matching release tag. The workflow verifies the build and creates the GitHub release when the npm version already exists.
 
 <p align="center">
   <picture>
@@ -312,7 +313,7 @@ If this saves you time, star the repo and share how you are routing feedback int
     />
     <img
       width="320"
-      alt="Sendmux"
+      alt="Qubrics"
       src="https://raw.githubusercontent.com/qubrics/website-feedback-widget/main/.github/assets/logo-light.svg"
     />
   </picture>
