@@ -2,6 +2,10 @@
 
 All notable changes to this project will be documented here.
 
+## 0.2.1
+
+- Release the widget through npm Trusted Publishing.
+
 ## 0.2.0
 
 - The widget uses the `@qubrics/feedback-widget` package name and displays Qubrics attribution.

@@ -1,6 +1,6 @@
 {
   "name": "@qubrics/feedback-widget",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Open-source widget for sending website feedback to your webhook or a Qubrics agent mailbox. Qubrics builds Marketing APIs for AI.",
   "license": "MIT",
   "type": "module",
