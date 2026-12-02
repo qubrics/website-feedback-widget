@@ -10,7 +10,13 @@
 
 Add a feedback form to your website or app. Send the submission to your own webhook or deliver it by email to an inbox your agent can read.
 
-Qubrics is building Marketing APIs for AI so agents can use partner APIs (Gateway), Qubrics-run services (Hosted) and their team's own accounts (Connectors) with one key and one wallet. Email is live and includes Qubrics agent mailboxes.
+Qubrics is building Marketing APIs for AI as a gateway with three parts.
+
+- **Gateway** will route requests to partner APIs at the partner's list price, starting with enrichment and email validation.
+- **Hosted** covers services Qubrics runs, starting with agent mailboxes.
+- **Connectors** let you connect your team's accounts once, starting with Gmail, Outlook and SMTP for sending.
+
+All three are designed around one API key, one prepaid wallet and the same SDKs, CLI and MCP tools. Email is live today; more categories ship on the roadmap.
 
 ## Route feedback to an agent
 
