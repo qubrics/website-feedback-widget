@@ -299,7 +299,7 @@ Releases are tag-driven through GitHub Actions.
 4. Create and push a matching tag after the maintainer approves publication.
 5. CI verifies the tag, builds the package, publishes to npm, and creates the GitHub Release.
 
-The release workflow uses npm Trusted Publishing with `qubrics/website-feedback-widget` and `publish.yml`. For the first release under a new package name, an npm package owner must [stage and approve the first version](https://docs.npmjs.com/staged-publishing/) before setting up Trusted Publishing and pushing the matching release tag. The workflow verifies the build and creates the GitHub release when the npm version already exists.
+The release workflow uses npm Trusted Publishing with `qubrics/website-feedback-widget` and `publish.yml`. For the first release under a new package name, record the maintainer's exact approval for the package name and version on the release issue before the npm package owner [stages or approves the first version](https://docs.npmjs.com/staged-publishing/). The package owner then sets up Trusted Publishing. When you push the matching tag, the workflow verifies the build and creates the GitHub release if the npm version already exists.
 
 <p align="center">
   <picture>
