@@ -2,6 +2,11 @@
 
 All notable changes to this project will be documented here.
 
+## 0.2.0
+
+- The widget uses the `@qubrics/feedback-widget` package name and displays Qubrics attribution.
+- Use `<qubrics-feedback>`, `window.qubricsFeedback`, `data-qubrics-feedback-button` and `qubrics-feedback:*` events. Existing Sendmux embed names and bundle filenames remain supported.
+
 ## 0.1.4 - 2026-11-18
 
 - Corrected the package's GitHub links to `qubrics/website-feedback-widget`.
